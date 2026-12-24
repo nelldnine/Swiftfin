@@ -43,6 +43,12 @@ extension VideoPlayer.PlaybackControls.Toolbar {
                 #endif
             }
 
+            #if os(iOS)
+            if viewState.isUsingExternalDisplay {
+                filteredButtons.removeAll(equalTo: .pictureInPicture)
+            }
+            #endif
+
             if mediaSession.playbackItem?.audioStreams.isEmpty == true {
                 filteredButtons.removeAll { $0 == .audio || $0 == .audioOffset }
             }

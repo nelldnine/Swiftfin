@@ -190,10 +190,28 @@ extension VideoPlayer {
             #endif
 
             @ContentBuilder
-            var body: some View {
+            private var viewport: some View {
                 VideoViewport(videoSize: videoSize) { videoLayout in
                     player(videoLayout)
                 }
+            }
+
+            @ContentBuilder
+            private var video: some View {
+                #if os(iOS)
+                if viewState.isUsingExternalDisplay, !mediaSession.isRemotePlayback {
+                    ExternalDisplayPlaceholder()
+                } else {
+                    viewport
+                }
+                #else
+                viewport
+                #endif
+            }
+
+            @ContentBuilder
+            var body: some View {
+                video
                 #if os(iOS)
                 .overlay {
                         Color.black
@@ -429,6 +447,24 @@ extension VideoPlayer {
 
             return controller
         }()
+
+        #if os(iOS)
+        private lazy var externalDisplay = ExternalDisplay(
+            content: { [player, videoSize, viewState, mediaSession, hostingEnvironment] in
+                HostingEnvironmentView(
+                    content: ExternalDisplayView(player: player, videoSize: videoSize)
+                        .environment(viewState)
+                        .environment(mediaSession)
+                        .eraseToAnyView(),
+                    environment: hostingEnvironment
+                )
+                .eraseToAnyView()
+            },
+            onConnectionChange: { [weak viewState] isConnected in
+                viewState?.isUsingExternalDisplay = isConnected
+            }
+        )
+        #endif
 
         #if os(tvOS)
         private lazy var supplementContainerViewController: HostingController<HostingEnvironmentView<AnyView>> = {
@@ -838,6 +874,10 @@ extension VideoPlayer {
 
                 #if os(iOS)
                 rotateToLandscapeIfNeeded()
+
+                if #available(iOS 27, *) {
+                    externalDisplay.register(on: self)
+                }
                 #endif
             }
 

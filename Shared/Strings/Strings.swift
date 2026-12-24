@@ -1364,6 +1364,8 @@ internal enum L10n {
   internal static let playerLoading = L10n.tr("Localizable", "playerLoading", fallback: "Loading")
   /// Play From beginning
   internal static let playFromBeginning = L10n.tr("Localizable", "playFromBeginning", fallback: "Play From beginning")
+  /// Playing on connected display
+  internal static let playingOnConnectedDisplay = L10n.tr("Localizable", "playingOnConnectedDisplay", fallback: "Playing on connected display")
   /// Playlist
   internal static let playlist = L10n.tr("Localizable", "playlist", fallback: "Playlist")
   /// Playlists

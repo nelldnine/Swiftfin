@@ -372,6 +372,40 @@ extension VideoPlayer {
         var didSwipe: Bool = false
         var lastTapLocation: CGPoint?
 
+        /// Whether the video plays on a connected display, leaving only the controls on this device.
+        var isUsingExternalDisplay: Bool = false {
+            didSet {
+                guard isUsingExternalDisplay != oldValue else { return }
+
+                // Zoom is measured against this device's viewport.
+                fitVideo()
+                zoom = VideoZoom()
+
+                updatePictureInPicture()
+
+                if isUsingExternalDisplay {
+                    showControls()
+                } else {
+                    refreshAutoDismiss()
+                }
+            }
+        }
+
+        /// Picture in Picture would take the video away from the connected display.
+        private func updatePictureInPicture() {
+            guard let provider = mediaSession?.player as? MediaPlayerPictureInPictureProviding else { return }
+
+            if isUsingExternalDisplay {
+                provider.allowsAutomaticPiP = false
+
+                if provider.isPiPActive {
+                    provider.stopPiP()
+                }
+            } else {
+                provider.allowsAutomaticPiP = Defaults[.VideoPlayer.Transition.automaticPictureInPicture]
+            }
+        }
+
         var isAccessibilityFocusOnVideo: Bool = false {
             didSet { refreshAutoDismiss() }
         }
@@ -685,6 +719,9 @@ extension VideoPlayer {
             // resting focus on the video, so they must not fade while being read.
             let isAssistiveTechnologyRunning = UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning
             guard !isAssistiveTechnologyRunning || isAccessibilityFocusOnVideo else { return false }
+
+            // The controls do not cover the video.
+            guard !isUsingExternalDisplay else { return false }
 
             #endif
 

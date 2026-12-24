@@ -197,21 +197,18 @@ extension VideoPlayer {
             }
 
             @ContentBuilder
-            private var video: some View {
-                #if os(iOS)
-                if viewState.isUsingExternalDisplay, !mediaSession.isRemotePlayback {
-                    ExternalDisplayPlaceholder()
-                } else {
-                    viewport
-                }
-                #else
-                viewport
-                #endif
-            }
-
-            @ContentBuilder
             var body: some View {
-                video
+                Group {
+                    #if os(iOS)
+                    if viewState.isUsingExternalDisplay, !mediaSession.isRemotePlayback {
+                        ExternalDisplayPlaceholder()
+                    } else {
+                        viewport
+                    }
+                    #else
+                    viewport
+                    #endif
+                }
                 #if os(iOS)
                 .overlay {
                         Color.black
